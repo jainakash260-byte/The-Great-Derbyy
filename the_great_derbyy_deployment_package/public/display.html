@@ -1,1 +1,36 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Great Derbyy Live</title><link rel="stylesheet" href="/style.css"></head><body><main class="wrap" style="max-width:1500px"><h1 style="text-align:center">🏁 THE GREAT DERBYY 🏁</h1><p style="text-align:center">LIVE TEAM RACE</p><section class="panel" id="lanes">Loading…</section></main><script>const root=document.getElementById('lanes'),colors={'Royal Blue':'#4169e1','Fiery Red':'#e53935','Gold':'#e0b323','Silver':'#aeb7c5','Emerald Green':'#00a878','Purple':'#8e44ad','Forest Green':'#228b22','Orange':'#ff8c00','Hot Pink':'#ff4fa3','Bronze':'#cd7f32'};async function refresh(){try{let r=await fetch('/api/state'),d=await r.json();if(!r.ok)throw Error(d.error);let a=d.teams,lo=Math.min(0,...a.map(t=>+t.total_points)),hi=Math.max(1,...a.map(t=>+t.total_points)),span=hi-lo||1;root.innerHTML=a.map(t=>{let w=Math.max(3,Math.min(100,5+(+t.total_points-lo)/span*90));return `<div class="lane"><div><b>${t.name}</b><div class="small">${t.color}</div></div><div class="track"><div class="horse" style="width:${w}%;background:${colors[t.color]||'#e9b949'}"></div></div><div class="score">${t.total_points}</div></div>`}).join('')}catch(e){root.textContent=e.message}}refresh();setInterval(refresh,2500);</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Great Derbyy Live</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+#lanes{display:grid;gap:14px}
+.lane{display:grid;grid-template-columns:minmax(125px,190px) minmax(0,1fr) 76px;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:#182235;border:1px solid #344157}
+.team-name{font-size:clamp(15px,2vw,23px);font-weight:800;white-space:nowrap}
+.team-color{font-size:12px;opacity:.8;margin-top:3px}
+.track{height:76px;position:relative;border-radius:12px;background:repeating-linear-gradient(90deg,#29384b 0,#29384b 48px,#314158 49px,#314158 51px);border:1px solid #53627a;overflow:hidden}
+.track:before{content:"START";position:absolute;left:5px;top:5px;font-size:9px;letter-spacing:1px;color:#cbd5e1;opacity:.8}
+.track:after{content:"FINISH";position:absolute;right:5px;top:5px;font-size:9px;letter-spacing:1px;color:#fff;background:#a12b38;padding:2px 5px;border-radius:3px}
+.horse-runner{position:absolute;left:var(--horse-x);bottom:2px;transform:translateX(-50%);width:92px;height:62px;transition:left 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 3px #0008)}
+.horse-runner svg{width:100%;height:100%;overflow:visible}
+.score{font-size:clamp(21px,3vw,32px);font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.lane{grid-template-columns:95px minmax(0,1fr) 55px;gap:7px;padding:8px}.track{height:66px}.horse-runner{width:76px;height:54px}.team-name{font-size:14px}.team-color{font-size:10px}.score{font-size:20px}}
+</style>
+</head>
+<body>
+<main class="wrap" style="max-width:1600px">
+<h1 style="text-align:center">🏁 THE GREAT DERBYY 🏁</h1>
+<p style="text-align:center">LIVE TEAM RACE</p>
+<section class="panel" id="lanes">Loading…</section>
+</main>
+<script>
+const root=document.getElementById('lanes');
+const colors={'Royal Blue':'#4169e1','Fiery Red':'#e53935','Gold':'#e0b323','Silver':'#aeb7c5','Emerald Green':'#00a878','Purple':'#a66bd4','Forest Green':'#228b22','Orange':'#ff8c00','Hot Pink':'#ff4fa3','Bronze':'#cd7f32'};
+const horseSvg=(color)=>`<svg viewBox="0 0 120 78" role="img" aria-label="Running horse"><g fill="${color}" stroke="#171923" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 43 Q12 35 7 23 Q19 28 29 36 Q36 25 56 26 Q70 23 81 33 L96 35 Q104 29 108 17 Q115 25 109 39 L99 49 Q91 52 82 48 L74 61 L69 74 L62 74 L65 56 L51 55 L40 70 L33 70 L39 50 Q29 50 24 43Z"/><path d="M76 30 Q80 14 91 8 Q100 5 105 12 L99 17 Q94 14 91 21 L88 36Z"/><path d="M91 8 Q86 1 81 4 Q86 11 91 13Z"/><path d="M96 10 Q102 1 108 5 Q103 12 99 15Z"/><path d="M26 40 Q15 38 8 46 Q17 46 29 44Z"/><path d="M46 51 L43 66 L48 68 L55 54Z"/><path d="M78 48 L85 65 L91 65 L86 45Z"/></g><circle cx="101" cy="20" r="2.2" fill="#fff"/><circle cx="102" cy="20" r="1" fill="#111"/></svg>`;
+async function refresh(){try{const r=await fetch('/api/state');const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to load race');const teams=d.teams||[];const vals=teams.map(t=>Number(t.total_points)||0);const lo=Math.min(0,...vals),hi=Math.max(1,...vals),span=hi-lo||1;root.innerHTML=teams.map(t=>{const color=colors[t.color]||'#e9b949';const x=Math.max(5,Math.min(94,5+((Number(t.total_points)||0)-lo)/span*89));return `<div class="lane"><div><div class="team-name">${t.name}</div><div class="team-color">${t.color||''}</div></div><div class="track"><div class="horse-runner" style="--horse-x:${x}%;color:${color}">${horseSvg(color)}</div></div><div class="score">${t.total_points}</div></div>`}).join('')}catch(e){root.textContent=e.message}}
+refresh();setInterval(refresh,2500);
+</script>
+</body>
+</html>
