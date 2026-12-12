@@ -13,10 +13,10 @@
 .track{height:76px;position:relative;border-radius:12px;background:repeating-linear-gradient(90deg,#29384b 0,#29384b 48px,#314158 49px,#314158 51px);border:1px solid #53627a;overflow:hidden}
 .track:before{content:"START";position:absolute;left:5px;top:5px;font-size:9px;letter-spacing:1px;color:#cbd5e1;opacity:.8}
 .track:after{content:"FINISH";position:absolute;right:5px;top:5px;font-size:9px;letter-spacing:1px;color:#fff;background:#a12b38;padding:2px 5px;border-radius:3px}
-.horse-runner{position:absolute;left:var(--horse-x);bottom:2px;transform:translateX(-50%);width:92px;height:62px;transition:left 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 3px #0008)}
+.horse-runner{position:absolute;left:var(--horse-x);bottom:2px;transform:translateX(-50%);width:116px;height:70px;transition:left 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 3px #0008)}
 .horse-runner svg{width:100%;height:100%;overflow:visible}
 .score{font-size:clamp(21px,3vw,32px);font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:650px){.lane{grid-template-columns:95px minmax(0,1fr) 55px;gap:7px;padding:8px}.track{height:66px}.horse-runner{width:76px;height:54px}.team-name{font-size:14px}.team-color{font-size:10px}.score{font-size:20px}}
+@media(max-width:650px){.lane{grid-template-columns:95px minmax(0,1fr) 55px;gap:7px;padding:8px}.track{height:66px}.horse-runner{width:92px;height:60px}.team-name{font-size:14px}.team-color{font-size:10px}.score{font-size:20px}}
 </style>
 </head>
 <body>
@@ -28,7 +28,32 @@
 <script>
 const root=document.getElementById('lanes');
 const colors={'Royal Blue':'#4169e1','Fiery Red':'#e53935','Gold':'#e0b323','Silver':'#aeb7c5','Emerald Green':'#00a878','Purple':'#a66bd4','Forest Green':'#228b22','Orange':'#ff8c00','Hot Pink':'#ff4fa3','Bronze':'#cd7f32'};
-const horseSvg=(color)=>`<svg viewBox="0 0 120 78" role="img" aria-label="Running horse"><g fill="${color}" stroke="#171923" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 43 Q12 35 7 23 Q19 28 29 36 Q36 25 56 26 Q70 23 81 33 L96 35 Q104 29 108 17 Q115 25 109 39 L99 49 Q91 52 82 48 L74 61 L69 74 L62 74 L65 56 L51 55 L40 70 L33 70 L39 50 Q29 50 24 43Z"/><path d="M76 30 Q80 14 91 8 Q100 5 105 12 L99 17 Q94 14 91 21 L88 36Z"/><path d="M91 8 Q86 1 81 4 Q86 11 91 13Z"/><path d="M96 10 Q102 1 108 5 Q103 12 99 15Z"/><path d="M26 40 Q15 38 8 46 Q17 46 29 44Z"/><path d="M46 51 L43 66 L48 68 L55 54Z"/><path d="M78 48 L85 65 L91 65 L86 45Z"/></g><circle cx="101" cy="20" r="2.2" fill="#fff"/><circle cx="102" cy="20" r="1" fill="#111"/></svg>`;
+const horseSvg=(color)=>`<svg viewBox="0 0 160 100" role="img" aria-label="Galloping horse" xmlns="http://www.w3.org/2000/svg">
+<g fill="none" stroke="#171923" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<!-- flowing tail -->
+<path d="M43 43 Q23 24 8 32 Q20 39 27 52 Q15 48 5 55 Q22 62 43 55" fill="${color}"/>
+<!-- hind legs -->
+<path d="M56 57 Q45 67 34 77 L17 84 Q11 89 17 92 L43 88 Q56 76 70 69" fill="${color}"/>
+<path d="M68 58 Q59 69 58 82 L47 91 Q44 96 52 96 L72 87 L84 67" fill="${color}"/>
+<!-- body -->
+<path d="M39 45 Q48 29 75 31 Q99 29 112 46 Q111 62 91 67 Q62 73 43 59Z" fill="${color}"/>
+<!-- front legs in gallop -->
+<path d="M91 58 Q103 67 116 75 L137 75 Q144 78 139 83 L111 84 Q96 78 83 68" fill="${color}"/>
+<path d="M103 55 Q116 60 125 65 L146 61 Q154 63 148 69 L124 75 Q110 71 98 67" fill="${color}"/>
+<!-- neck and chest -->
+<path d="M91 39 Q100 20 115 15 Q124 12 132 20 L125 30 Q117 34 116 49 Q109 61 96 62 L84 50Z" fill="${color}"/>
+<!-- head and muzzle -->
+<path d="M119 17 Q126 5 139 9 Q148 12 146 22 L139 30 Q132 32 125 27Z" fill="${color}"/>
+<path d="M139 21 Q151 20 155 27 Q153 33 143 32 L135 28Z" fill="${color}"/>
+<!-- ears -->
+<path d="M126 12 L125 2 Q132 5 134 12Z" fill="${color}"/>
+<path d="M136 11 L142 3 Q145 11 141 16Z" fill="${color}"/>
+<!-- mane -->
+<path d="M116 16 Q109 9 111 2 Q119 5 121 12 Q127 3 132 4 Q131 12 127 17" fill="#20232b"/>
+</g>
+<circle cx="139" cy="17" r="2.2" fill="#fff"/><circle cx="140" cy="17" r="1.1" fill="#171923"/>
+<path d="M150 29 Q154 30 156 27" stroke="#171923" stroke-width="1.5" fill="none"/>
+</svg>`;
 async function refresh(){try{const r=await fetch('/api/state');const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to load race');const teams=d.teams||[];const vals=teams.map(t=>Number(t.total_points)||0);const lo=Math.min(0,...vals),hi=Math.max(1,...vals),span=hi-lo||1;root.innerHTML=teams.map(t=>{const color=colors[t.color]||'#e9b949';const x=Math.max(5,Math.min(94,5+((Number(t.total_points)||0)-lo)/span*89));return `<div class="lane"><div><div class="team-name">${t.name}</div><div class="team-color">${t.color||''}</div></div><div class="track"><div class="horse-runner" style="--horse-x:${x}%;color:${color}">${horseSvg(color)}</div></div><div class="score">${t.total_points}</div></div>`}).join('')}catch(e){root.textContent=e.message}}
 refresh();setInterval(refresh,2500);
 </script>
