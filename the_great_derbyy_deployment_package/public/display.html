@@ -1,36 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Great Derbyy Live</title>
-<link rel="stylesheet" href="/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Great Derbyy Live</title><link rel="stylesheet" href="/style.css">
 <style>
-#lanes{display:grid;gap:14px}
-.lane{display:grid;grid-template-columns:minmax(125px,190px) minmax(0,1fr) 76px;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:#182235;border:1px solid #344157}
-.team-name{font-size:clamp(15px,2vw,23px);font-weight:800;white-space:nowrap}
-.team-color{font-size:12px;opacity:.8;margin-top:3px}
-.track{height:92px;position:relative;border-radius:12px;background:repeating-linear-gradient(90deg,#e9e4d8 0,#e9e4d8 48px,#d9d1c1 49px,#d9d1c1 51px);border:1px solid #8b8170;overflow:hidden}
-.track:before{content:"START";position:absolute;left:5px;top:5px;font-size:9px;letter-spacing:1px;color:#cbd5e1;opacity:.8}
-.track:after{content:"FINISH";position:absolute;right:5px;top:5px;font-size:9px;letter-spacing:1px;color:#fff;background:#a12b38;padding:2px 5px;border-radius:3px}
-.horse-runner{position:absolute;left:var(--horse-x);bottom:2px;transform:translateX(-50%);width:100px;height:84px;transition:left 1.2s cubic-bezier(.2,.8,.2,1)}
-.horse-runner img{width:100%;height:100%;object-fit:contain}
-.score{font-size:clamp(21px,3vw,32px);font-weight:900;text-align:right;font-variant-numeric:tabular-nums}.score.positive{color:#45e08a}.score.negative{color:#ff6b6b}.score.zero{color:#f4d35e}
-@media(max-width:650px){.lane{grid-template-columns:95px minmax(0,1fr) 55px;gap:7px;padding:8px}.track{height:66px}.horse-runner{width:82px;height:76px}.team-name{font-size:14px}.team-color{font-size:10px}.score{font-size:20px}}
-</style>
-</head>
-<body>
-<main class="wrap" style="max-width:1600px">
-<h1 style="text-align:center">🏁 THE GREAT DERBYY 🏁</h1>
-<p style="text-align:center">LIVE TEAM RACE</p>
-<section class="panel" id="lanes">Loading…</section>
+body{background:#10131d}.wrap{max-width:1800px!important}
+.race-head{display:flex;justify-content:space-between;align-items:center;margin:8px 10px 14px;font-weight:800;letter-spacing:2px}
+.track-board{position:relative;overflow:hidden;border:5px solid #c8b995;border-radius:18px;background:#d9d1c1;padding:8px}
+.track-lane{height:clamp(62px,8.4vh,92px);position:relative;border-bottom:2px dashed rgba(76,65,48,.35);background:repeating-linear-gradient(90deg,#e9e4d8 0,#e9e4d8 58px,#d9d1c1 59px,#d9d1c1 62px);overflow:hidden}
+.track-lane:last-child{border-bottom:0}
+.track-lane:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#fff}
+.finish-line{position:absolute;z-index:3;right:8%;top:0;bottom:0;width:10px;background:repeating-linear-gradient(0deg,#161616 0 9px,#fff 9px 18px);border-left:2px solid #222;border-right:2px solid #222;opacity:.9}
+.start-line{position:absolute;z-index:3;left:4%;top:0;bottom:0;width:5px;background:#b8323b}
+.runner{position:absolute;left:var(--x);top:50%;transform:translate(-50%,-50%);width:clamp(68px,8vw,108px);height:85%;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:left 1.2s cubic-bezier(.2,.8,.2,1);z-index:2}
+.runner img{width:100%;height:68%;object-fit:contain;mix-blend-mode:multiply;filter:sepia(1) saturate(5) hue-rotate(var(--hue,0deg))}
+.runner-name{max-width:130px;padding:3px 8px;border-radius:6px;color:#fff;background:var(--team-color);font-weight:900;font-size:clamp(10px,1.1vw,15px);white-space:nowrap;text-shadow:0 1px 2px #222;box-shadow:0 1px 4px #333}
+.score-tag{position:absolute;right:1%;top:50%;transform:translateY(-50%);z-index:4;font-size:clamp(15px,2vw,24px);font-weight:900;color:#182235;background:rgba(255,255,255,.82);padding:4px 8px;border-radius:7px;font-variant-numeric:tabular-nums}
+.score-tag.positive{color:#08783d}.score-tag.negative{color:#c32232}.score-tag.zero{color:#8b6500}
+.track-legend{display:flex;justify-content:space-between;color:#eee;margin:12px 4px;font-size:13px;font-weight:800;letter-spacing:1px}
+@media(max-width:650px){body{padding:7px}.track-board{padding:4px;border-width:3px}.track-lane{height:62px}.runner{width:66px}.runner-name{font-size:9px;padding:2px 4px}.score-tag{font-size:14px;padding:3px 5px}.track-legend{font-size:10px}}
+</style></head>
+<body><main class="wrap">
+<h1 style="text-align:center;margin-bottom:4px">🏁 THE GREAT DERBYY 🏁</h1>
+<p style="text-align:center;margin-top:0">10 TEAMS · ONE RACE TRACK</p>
+<div class="race-head"><span>START</span><span>FINISH 🏆</span></div>
+<section class="track-board" id="race">Loading horses…</section>
+<div class="track-legend"><span>🐎 HORSES MOVE WITH TEAM POINTS</span><span>LIVE SCORE</span></div>
 </main>
 <script>
-const root=document.getElementById('lanes');
-const colors={'Royal Blue':'#4169e1','Fiery Red':'#e53935','Gold':'#e0b323','Silver':'#aeb7c5','Emerald Green':'#00a878','Purple':'#a66bd4','Forest Green':'#228b22','Orange':'#ff8c00','Hot Pink':'#ff4fa3','Bronze':'#cd7f32'};
-const horseSvg=()=>`<img src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Muybridge_horse_gallop_animated.gif" alt="Photographic galloping horse" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply">`;
-async function refresh(){try{const r=await fetch('/api/state');const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to load race');const teams=d.teams||[];const vals=teams.map(t=>Number(t.total_points)||0);const lo=Math.min(0,...vals),hi=Math.max(1,...vals),span=hi-lo||1;root.innerHTML=teams.map(t=>{const color=colors[t.color]||'#e9b949';const x=Math.max(5,Math.min(94,5+((Number(t.total_points)||0)-lo)/span*89));return `<div class="lane"><div><div class="team-name">${t.name}</div><div class="team-color">${t.color||''}</div></div><div class="track"><div class="horse-runner" style="--horse-x:${x}%;color:${color}">${horseSvg(color)}</div></div><div class="score ${Number(t.total_points)>0?'positive':Number(t.total_points)<0?'negative':'zero'}">${Number(t.total_points)>0?'+':''}${t.total_points}</div></div>`}).join('')}catch(e){root.textContent=e.message}}
+const root=document.getElementById('race');
+const colorMap={'Royal Blue':'#4169e1','Fiery Red':'#e53935','Gold':'#e0b323','Silver':'#aeb7c5','Emerald Green':'#00a878','Purple':'#a66bd4','Forest Green':'#228b22','Orange':'#ff8c00','Hot Pink':'#ff4fa3','Bronze':'#cd7f32'};
+const hueMap={'Royal Blue':'205deg','Fiery Red':'345deg','Gold':'35deg','Silver':'0deg','Emerald Green':'105deg','Purple':'265deg','Forest Green':'85deg','Orange':'20deg','Hot Pink':'315deg','Bronze':'28deg'};
+const horseUrl='https://upload.wikimedia.org/wikipedia/commons/e/e6/Muybridge_horse_gallop_animated.gif';
+async function refresh(){try{const r=await fetch('/api/state',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Unable to load race');const teams=d.teams||[];const values=teams.map(t=>Number(t.total_points)||0),lo=Math.min(0,...values),hi=Math.max(1,...values),span=hi-lo||1;
+root.innerHTML='<div class="start-line"></div><div class="finish-line"></div>'+teams.map(t=>{const pts=Number(t.total_points)||0,x=Math.max(7,Math.min(88,7+(pts-lo)/span*81)),color=colorMap[t.color]||'#777',hue=hueMap[t.color]||'0deg';return '<div class="track-lane"><div class="runner" style="--x:'+x+'%;--team-color:'+color+';--hue:'+hue+'"><img src="'+horseUrl+'" alt="Horse for '+t.name+'"><span class="runner-name">'+t.name+'</span></div><span class="score-tag '+(pts>0?'positive':pts<0?'negative':'zero')+'">'+(pts>0?'+':'')+pts+'</span></div>'}).join('')}catch(e){root.textContent=e.message}}
 refresh();setInterval(refresh,2500);
-</script>
-</body>
-</html>
+</script></body></html>
